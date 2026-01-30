@@ -1,11 +1,11 @@
 {
-  "name": "asher",
+  "name": "@iflow-mcp/shlomiuziel_asher",
   "version": "1.0.0",
   "description": "Personal MCP server for financial data aggregation from Israeli banks",
   "main": "dist/index.js",
   "type": "module",
   "bin": {
-    "asher": "./dist/cli/index.js"
+    "iflow-mcp-shlomiuziel-asher": "./dist/mcp/Server.js"
   },
   "exports": {
     ".": "./dist/index.js"
@@ -60,7 +60,7 @@
     "@modelcontextprotocol/sdk": "^1.12.0",
     "@types/express": "^4.17.21",
     "appdata-path": "^1.0.0",
-    "better-sqlite3-multiple-ciphers": "^8.6.0",
+    "better-sqlite3": "^11.0.0",
     "boxen": "^8.0.1",
     "chalk": "^5.4.1",
     "commander": "^11.1.0",
@@ -77,6 +77,7 @@
     "zod": "^3.25.28"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
     "@types/inquirer": "^9.0.8",
     "@types/node": "^20.11.28",
     "@types/node-notifier": "^8.0.5",

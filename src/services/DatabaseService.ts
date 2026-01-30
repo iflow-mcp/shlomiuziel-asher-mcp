@@ -1,10 +1,9 @@
-import Database from 'better-sqlite3-multiple-ciphers';
+import Database, { type Database as DatabaseType } from "better-sqlite3";
 import { ScraperCredentialRow, TransactionRow } from '../types.js';
 import { existsSync, chmodSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { homedir } from 'os';
 import { validateSelectQuery } from '../utils/sqlValidation.js';
-import { encryptionKeyService } from './EncryptionKeyService.js';
 import { DatabaseService as DatabaseServiceInterface } from '../interfaces/DatabaseService.js';
 
 // Cross-platform app data directory
@@ -22,7 +21,7 @@ function getAppDataPath() {
 }
 
 export class SQLiteDatabaseService implements DatabaseServiceInterface {
-  private db: Database | null = null;
+  private db: DatabaseType | null = null;
   private static instance: SQLiteDatabaseService | null = null;
   private initialized: boolean = false;
   private dbPath: string;
@@ -67,23 +66,6 @@ export class SQLiteDatabaseService implements DatabaseServiceInterface {
     }
   }
 
-  private async applyEncryption(db: Database, isNewDatabase: boolean): Promise<void> {
-    const key = await encryptionKeyService.ensureKeyIsAvailable();
-
-    try {
-      db.pragma(`cipher='sqlcipher'`);
-      db.pragma(`legacy=4`);
-      db.pragma(`${isNewDatabase ? 'rekey' : 'key'}='${key}'`);
-      // Basic check — try accessing the schema
-      console.log(db.prepare('PRAGMA schema_version').get());
-    } catch (error) {
-      encryptionKeyService.clearKey();
-      db.close();
-      throw new Error(
-        `${error instanceof Error ? error.message : 'Unknown error'}, incorrect key?`
-      );
-    }
-  }
 
   /**
    * Initializes the database connection and sets up the schema if needed
@@ -117,7 +99,6 @@ export class SQLiteDatabaseService implements DatabaseServiceInterface {
       }
     }
 
-    await this.applyEncryption(db, isNewDatabase);
 
     this.db = db;
 
@@ -155,7 +136,7 @@ export class SQLiteDatabaseService implements DatabaseServiceInterface {
     return SQLiteDatabaseService.instance;
   }
 
-  private assertInitialized(): Database {
+  private assertInitialized(): DatabaseType {
     if (!this.initialized || !this.db) {
       throw new Error('Database not initialized. Call initialize() first.');
     }
@@ -406,7 +387,7 @@ export class SQLiteDatabaseService implements DatabaseServiceInterface {
     }
 
     try {
-      const db = this.db as any as Database;
+      const db = this.db as any as DatabaseType;
 
       // Execute the query
       const result = db.prepare(query).all();

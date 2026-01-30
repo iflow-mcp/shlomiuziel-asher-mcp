@@ -7,7 +7,7 @@ const { CompanyTypes } = israeliBankScrapers;
 import { DatabaseFactory } from '../services/DatabaseFactory.js';
 import { DatabaseService } from '../interfaces/DatabaseService.js';
 import { PostgreSQLDatabaseService } from '../services/PostgreSQLDatabaseService.js';
-import { encryptionKeyService } from '../services/EncryptionKeyService.js';
+// Encryption service removed for better-sqlite3 compatibility
 import '../utils/consoleRedirect.js';
 import { configureLogger } from '../utils/logger.js';
 configureLogger({ enableConsoleOutput: true });
@@ -87,10 +87,7 @@ class Server {
    * @returns The result of the database operation
    */
   private async withDb<T>(fn: (db: DatabaseService) => Promise<T> | T): Promise<T> {
-    // Only ensure encryption key for SQLite
-    if (!(this.databaseService instanceof PostgreSQLDatabaseService)) {
-      await encryptionKeyService.ensureKeyIsAvailable();
-    }
+    // Note: Encryption key check removed for better-sqlite3 compatibility
     await this.databaseService.initialize();
     return fn(this.databaseService);
   }
